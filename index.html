@@ -456,6 +456,7 @@ function getValue(row, index) {
   return cell.v ?? cell.f ?? "";
 }
 
+  /*
 function getText(row, index) {
   const cell = getCell(row, index);
   if (!cell) return "";
@@ -466,7 +467,73 @@ function getText(row, index) {
 
   return String(value).trim();
 }
+*/
 
+function populateFilters() {
+
+  console.log("Total rows:", rowsData.length);
+
+  console.log("Sample row:", rowsData[0]);
+
+  const trainTypes = uniqueValues(
+    rowsData.map(row => getText(row, COL.trainType))
+  ).sort();
+
+  const depots = uniqueValues(
+    rowsData.map(row => getText(row, COL.depot))
+  ).sort();
+
+  const types = uniqueValues(
+    rowsData.map(row => getText(row, COL.jobType))
+  ).sort();
+
+  const times = uniqueValues(
+    rowsData.map(row => {
+      const minutes = getRowTime(row, COL.startTime);
+      return minutes === null ? "" : String(minutes);
+    })
+  ).sort((a,b) => Number(a)-Number(b));
+
+  console.log("Train Types:", trainTypes);
+  console.log("Depots:", depots);
+  console.log("Job Types:", types);
+  console.log("Start Times:", times);
+
+  populateSelect(
+    "trainTypeSelect",
+    trainTypes,
+    "All Train Types"
+  );
+
+  populateSelect(
+    "depotSelect",
+    depots,
+    "All Depots"
+  );
+
+  populateSelect(
+    "typeSelect",
+    types,
+    "All Types"
+  );
+
+  populateSelect(
+    "timeSelect",
+    times.map(t => formatTime(Number(t))),
+    "All Times"
+  );
+
+  populateTrainOptions();
+
+  showStatus(
+    `Google Sheets loaded: ${rowsData.length} records | ` +
+    `${trainTypes.length} train types | ` +
+    `${depots.length} depots | ` +
+    `${types.length} job types`,
+    "success"
+  );
+}
+  
 function normalizeText(value) {
   return String(value ?? "")
     .trim()
