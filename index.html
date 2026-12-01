@@ -1,15 +1,13 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>KTMB Pest Control Inspection Dashboard</title>
+<script src="https://www.gstatic.com/charts/loader.js"></script>
 
 <style>
-* {
-  box-sizing: border-box;
-}
+* { box-sizing: border-box; }
 
 body {
   font-family: Arial, sans-serif;
@@ -19,15 +17,8 @@ body {
   color: #222;
 }
 
-h1 {
-  margin: 0 0 20px;
-  font-size: 28px;
-}
-
-h2 {
-  font-size: 20px;
-  margin: 25px 0 15px;
-}
+h1 { margin: 0 0 20px; font-size: 28px; }
+h2 { font-size: 20px; margin: 25px 0 15px; }
 
 .filters, .report {
   background: white;
@@ -44,10 +35,7 @@ h2 {
   gap: 10px;
 }
 
-.filters label {
-  font-weight: bold;
-  font-size: 14px;
-}
+.filters label { font-weight: bold; font-size: 14px; }
 
 select, input {
   padding: 10px;
@@ -67,14 +55,8 @@ button {
   font-weight: bold;
 }
 
-button:hover {
-  background: #05657e;
-}
-
-button:disabled {
-  opacity: .5;
-  cursor: wait;
-}
+button:hover { background: #05657e; }
+button:disabled { opacity: .5; cursor: wait; }
 
 .print-btn {
   margin-left: auto;
@@ -90,19 +72,10 @@ button:disabled {
   display: none;
 }
 
-.status.error {
-  background: #fdeaea;
-  color: #a32020;
-}
+.status.error { background: #fdeaea; color: #a32020; }
+.status.success { background: #e5f6e9; color: #176b31; }
 
-.status.success {
-  background: #e5f6e9;
-  color: #176b31;
-}
-
-.report {
-  display: none;
-}
+.report { display: none; }
 
 .report-title {
   font-size: 22px;
@@ -124,9 +97,7 @@ button:disabled {
   overflow-wrap: anywhere;
 }
 
-.info-item b {
-  color: #333;
-}
+.info-item b { color: #333; }
 
 .badge {
   display: inline-block;
@@ -177,9 +148,7 @@ button:disabled {
   background: #eee;
 }
 
-.photo-card img:hover {
-  opacity: .9;
-}
+.photo-card img:hover { opacity: .9; }
 
 .photo-caption {
   font-size: 12px;
@@ -228,42 +197,20 @@ button:disabled {
 }
 
 @media(max-width:900px) {
-  .info-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
+  .info-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
 @media(max-width:550px) {
-  body {
-    padding: 12px;
-  }
-
-  .info-grid {
-    grid-template-columns: 1fr 1fr;
-  }
-
-  .filters {
-    align-items: stretch;
-  }
-
-  .filters select, .filters input {
-    width: 100%;
-  }
-
-  .print-btn {
-    margin-left: 0;
-  }
+  body { padding: 12px; }
+  .info-grid { grid-template-columns: 1fr 1fr; }
+  .filters { align-items: stretch; }
+  .filters select, .filters input { width: 100%; }
+  .print-btn { margin-left: 0; }
 }
 
 @media print {
-  body {
-    background: white;
-    padding: 0;
-  }
-
-  h1 {
-    font-size: 22px;
-  }
+  body { background: white; padding: 0; }
+  h1 { font-size: 22px; }
 
   .filters, .status, .no-print, #viewer {
     display: none !important;
@@ -276,14 +223,8 @@ button:disabled {
     padding: 15px;
   }
 
-  .info-grid {
-    grid-template-columns: repeat(3, 1fr);
-  }
-
-  .gallery {
-    grid-template-columns: repeat(3, 1fr);
-    gap: 10px;
-  }
+  .info-grid { grid-template-columns: repeat(3, 1fr); }
+  .gallery { grid-template-columns: repeat(3, 1fr); gap: 10px; }
 
   .photo-card {
     box-shadow: none;
@@ -296,13 +237,9 @@ button:disabled {
     object-fit: contain;
   }
 
-  h2 {
-    break-after: avoid;
-  }
+  h2 { break-after: avoid; }
 
-  .chemical-box, .remarks-box {
-    break-inside: avoid;
-  }
+  .chemical-box, .remarks-box { break-inside: avoid; }
 
   @page {
     size: A4;
@@ -346,8 +283,7 @@ button:disabled {
     <option value="">All Times</option>
   </select>
 
-  <button id="loadButton" onclick="loadReport()">Load Report</button>
-
+  <button id="loadButton">Load Report</button>
   <button class="print-btn" onclick="window.print()">Print PDF</button>
 
 </div>
@@ -458,7 +394,6 @@ button:disabled {
   KTMB Pest Control Inspection System
 </div>
 
-
 <script>
 
 // ============================================
@@ -471,7 +406,7 @@ const SPREADSHEET_ID =
 const SHEET_GID = "1912898320";
 
 const SHEET_URL =
-`https://docs.google.com/spreadsheets/d/${SPREADSHEET_ID}/gviz/tq?tqx=out:json&gid=${SHEET_GID}`;
+`https://docs.google.com/spreadsheets/d/${SPREADSHEET_ID}/gviz/tq?gid=${SHEET_GID}`;
 
 
 // ============================================
@@ -517,15 +452,12 @@ function getCell(row, index) {
 
 function getValue(row, index) {
   const cell = getCell(row, index);
-
   if (!cell) return "";
-
   return cell.v ?? cell.f ?? "";
 }
 
 function getText(row, index) {
   const cell = getCell(row, index);
-
   if (!cell) return "";
 
   const value = cell.f ?? cell.v ?? "";
@@ -543,8 +475,7 @@ function normalizeText(value) {
 }
 
 function setText(id, value) {
-  document.getElementById(id).textContent =
-    value || "-";
+  document.getElementById(id).textContent = value || "-";
 }
 
 function showStatus(message, type = "") {
@@ -581,7 +512,6 @@ function parseSheetDate(value, formatted = "") {
   let raw = String(value ?? "").trim();
 
   if (!raw) raw = String(formatted ?? "").trim();
-
   if (!raw) return "";
 
   // GViz Date(2026,10,20)
@@ -625,16 +555,11 @@ function parseSheetDate(value, formatted = "") {
   return "";
 }
 
-
 function getRowDate(row) {
   const cell = getCell(row, COL.workDate);
 
-  return parseSheetDate(
-    cell?.v,
-    cell?.f
-  );
+  return parseSheetDate(cell?.v, cell?.f);
 }
-
 
 function formatDate(iso) {
   if (!iso) return "-";
@@ -661,7 +586,6 @@ function parseTimeMinutes(value, formatted = "") {
   let raw = String(value ?? "").trim();
 
   if (!raw) raw = String(formatted ?? "").trim();
-
   if (!raw) return null;
 
   // GViz Date(1899,11,30,22,0,0)
@@ -679,7 +603,6 @@ function parseTimeMinutes(value, formatted = "") {
   );
 
   if (match) {
-
     let hour = Number(match[1]);
     const minute = Number(match[2]);
     const ampm = (match[3] || "").toUpperCase();
@@ -702,17 +625,11 @@ function parseTimeMinutes(value, formatted = "") {
   return null;
 }
 
-
 function getRowTime(row, column) {
-
   const cell = getCell(row, column);
 
-  return parseTimeMinutes(
-    cell?.v,
-    cell?.f
-  );
+  return parseTimeMinutes(cell?.v, cell?.f);
 }
-
 
 function formatTime(minutes) {
 
@@ -724,705 +641,7 @@ function formatTime(minutes) {
   const ampm = hour24 >= 12 ? "PM" : "AM";
 
   let hour12 = hour24 % 12;
-
   if (hour12 === 0) hour12 = 12;
 
   return `${hour12}:${String(minute).padStart(2,"0")} ${ampm}`;
 }
-
-
-// ============================================
-// 6. TRAIN NUMBER LOGIC
-// ETS uses column I
-// DMU / Intercity Koc uses column J
-// ============================================
-
-function isDMUTrain(type) {
-
-  const t = normalizeText(type);
-
-  return t.includes("dmu") || t.includes("intercity");
-}
-
-
-function getTrainNumber(row, trainType) {
-
-  if (isDMUTrain(trainType)) {
-    return getText(row, COL.dmu);
-  }
-
-  if (normalizeText(trainType).includes("ets")) {
-    return getText(row, COL.trainSet);
-  }
-
-  return getText(row, COL.trainSet) ||
-         getText(row, COL.dmu);
-}
-
-
-// ============================================
-// 7. GOOGLE SHEETS GVIZ RESPONSE
-// ============================================
-
-function parseGvizResponse(text) {
-
-  const match = text.match(
-    /google\.visualization\.Query\.setResponse\(([\s\S]*)\);?\s*$/
-  );
-
-  if (match) {
-    return JSON.parse(match[1]);
-  }
-
-  // Fallback
-  const start = text.indexOf("{");
-  const end = text.lastIndexOf("}");
-
-  if (start === -1 || end === -1) {
-    throw new Error("Invalid Google Sheets response");
-  }
-
-  return JSON.parse(text.substring(start, end + 1));
-}
-
-
-async function fetchSheetData() {
-
-  showStatus("Connecting to Google Sheets...");
-
-  const response = await fetch(
-    SHEET_URL + "&_=" + Date.now()
-  );
-
-  if (!response.ok) {
-    throw new Error(
-      "Google Sheets HTTP Error: " + response.status
-    );
-  }
-
-  const text = await response.text();
-
-  const json = parseGvizResponse(text);
-
-  if (!json.table || !json.table.rows) {
-    throw new Error("Google Sheets data not available");
-  }
-
-  rowsData = json.table.rows;
-
-  if (!rowsData.length) {
-    throw new Error("Google Sheets contains no records");
-  }
-
-  populateFilters();
-
-  showStatus(
-    `Data loaded successfully: ${rowsData.length} records`,
-    "success"
-  );
-}
-
-
-// ============================================
-// 8. FILTER OPTIONS
-// ============================================
-
-function uniqueValues(values) {
-
-  return [...new Set(
-    values
-      .map(v => String(v ?? "").trim())
-      .filter(v => v !== "")
-  )];
-}
-
-
-function sortTrainNumbers(a, b) {
-
-  return a.localeCompare(b, undefined, {
-    numeric: true,
-    sensitivity: "base"
-  });
-}
-
-
-function populateSelect(id, values, placeholder) {
-
-  const select = document.getElementById(id);
-
-  select.innerHTML = "";
-
-  const first = document.createElement("option");
-
-  first.value = "";
-  first.textContent = placeholder;
-
-  select.appendChild(first);
-
-  values.forEach(value => {
-
-    const option = document.createElement("option");
-
-    option.value = value;
-    option.textContent = value;
-
-    select.appendChild(option);
-  });
-}
-
-
-function populateTrainOptions() {
-
-  const trainType = document.getElementById("trainTypeSelect").value;
-
-  let values = rowsData.map(row =>
-    getTrainNumber(row, trainType)
-  );
-
-  values = uniqueValues(values).sort(sortTrainNumbers);
-
-  populateSelect(
-    "trainSelect",
-    values,
-    "All Trains"
-  );
-}
-
-
-function populateFilters() {
-
-  const trainTypes = uniqueValues(
-    rowsData.map(row => getText(row, COL.trainType))
-  ).sort();
-
-  const depots = uniqueValues(
-    rowsData.map(row => getText(row, COL.depot))
-  ).sort();
-
-  const types = uniqueValues(
-    rowsData.map(row => getText(row, COL.jobType))
-  ).sort();
-
-  const times = uniqueValues(
-    rowsData.map(row => {
-
-      const minutes = getRowTime(row, COL.startTime);
-
-      return minutes === null ? "" : String(minutes);
-    })
-  ).sort((a, b) => Number(a) - Number(b));
-
-  populateSelect(
-    "trainTypeSelect",
-    trainTypes,
-    "All Train Types"
-  );
-
-  populateSelect(
-    "depotSelect",
-    depots,
-    "All Depots"
-  );
-
-  populateSelect(
-    "typeSelect",
-    types,
-    "All Types"
-  );
-
-  populateSelect(
-    "timeSelect",
-    times.map(t => formatTime(Number(t))),
-    "All Times"
-  );
-
-  populateTrainOptions();
-}
-
-
-// ============================================
-// 9. URL PARAMETERS FROM LOOKER STUDIO
-// ============================================
-
-function getURLParams() {
-
-  const params = new URLSearchParams(
-    window.location.search
-  );
-
-  return {
-    date:
-      params.get("date") ||
-      params.get("tarikh") || "",
-
-    trainType:
-      params.get("trainType") ||
-      params.get("train_type") ||
-      params.get("jenisTren") ||
-      params.get("jenis_tren") || "",
-
-    train:
-      params.get("train") ||
-      params.get("noSet") ||
-      params.get("no_set") || "",
-
-    depot:
-      params.get("depot") || "",
-
-    type:
-      params.get("type") ||
-      params.get("jenis") || "",
-
-    time:
-      params.get("time") ||
-      params.get("masa") || ""
-  };
-}
-
-
-function setSelectValue(id, value) {
-
-  if (!value) return;
-
-  const select = document.getElementById(id);
-
-  const wanted = normalizeText(value);
-
-  let option = [...select.options].find(
-    o => normalizeText(o.value) === wanted
-  );
-
-  if (!option) {
-
-    option = document.createElement("option");
-
-    option.value = value;
-    option.textContent = value;
-
-    select.appendChild(option);
-  }
-
-  select.value = option.value;
-}
-
-
-function applyURLParams() {
-
-  const p = getURLParams();
-
-  if (p.date) {
-
-    const date = parseSheetDate(p.date);
-
-    if (date) {
-      document.getElementById("dateSelect").value = date;
-    }
-  }
-
-  setSelectValue("trainTypeSelect", p.trainType);
-
-  populateTrainOptions();
-
-  setSelectValue("trainSelect", p.train);
-  setSelectValue("depotSelect", p.depot);
-  setSelectValue("typeSelect", p.type);
-
-  if (p.time) {
-
-    const minutes = parseTimeMinutes(p.time);
-
-    if (minutes !== null) {
-
-      const formatted = formatTime(minutes);
-
-      setSelectValue("timeSelect", formatted);
-    }
-  }
-
-  // Auto-load only when all six parameters are present
-  if (
-    p.date &&
-    p.trainType &&
-    p.train &&
-    p.depot &&
-    p.type &&
-    p.time
-  ) {
-    loadReport();
-  }
-}
-
-
-// ============================================
-// 10. FILTERING ENGINE
-// ============================================
-
-function loadReport() {
-
-  const date = document.getElementById("dateSelect").value;
-  const trainType = document.getElementById("trainTypeSelect").value;
-  const train = document.getElementById("trainSelect").value;
-  const depot = document.getElementById("depotSelect").value;
-  const type = document.getElementById("typeSelect").value;
-  const timeText = document.getElementById("timeSelect").value;
-
-  const time = timeText
-    ? parseTimeMinutes(timeText)
-    : null;
-
-  if (!rowsData.length) {
-
-    showStatus(
-      "Google Sheets data has not loaded yet.",
-      "error"
-    );
-
-    return;
-  }
-
-  if (
-    !date ||
-    !trainType ||
-    !train ||
-    !depot ||
-    !type ||
-    time === null
-  ) {
-
-    showStatus(
-      "Please select all six filters before loading the report.",
-      "error"
-    );
-
-    return;
-  }
-
-  const matchedRows = rowsData.filter(row => {
-
-    const rowDate = getRowDate(row);
-
-    const rowTrainType = getText(row, COL.trainType);
-
-    const rowTrain = getTrainNumber(row, trainType);
-
-    const rowDepot = getText(row, COL.depot);
-
-    const rowType = getText(row, COL.jobType);
-
-    const rowTime = getRowTime(row, COL.startTime);
-
-    return (
-      rowDate === date &&
-      normalizeText(rowTrainType) === normalizeText(trainType) &&
-      normalizeText(rowTrain) === normalizeText(train) &&
-      normalizeText(rowDepot) === normalizeText(depot) &&
-      normalizeText(rowType) === normalizeText(type) &&
-      rowTime === time
-    );
-
-  });
-
-  if (!matchedRows.length) {
-
-    document.getElementById("report").style.display = "none";
-    document.getElementById("gallery").innerHTML = "";
-    document.getElementById("galleryHeading").style.display = "none";
-
-    showStatus(
-      "Data tidak dijumpai. Sila semak semula semua parameter.",
-      "error"
-    );
-
-    return;
-  }
-
-  if (matchedRows.length > 1) {
-
-    showStatus(
-      `Found ${matchedRows.length} matching records. Showing the first record. Please refine the filters if necessary.`,
-      "error"
-    );
-
-  } else {
-
-    hideStatus();
-  }
-
-  selectedRow = matchedRows[0];
-
-  displayReport(selectedRow);
-}
-
-
-// ============================================
-// 11. DISPLAY REPORT INFORMATION
-// ============================================
-
-function displayReport(row) {
-
-  const trainType = getText(row, COL.trainType);
-
-  const trainNumber = getTrainNumber(row, trainType);
-
-  const date = getRowDate(row);
-
-  const start = getRowTime(row, COL.startTime);
-
-  const end = getRowTime(row, COL.endTime);
-
-  setText("rDate", formatDate(date));
-
-  setText("rTrainType", trainType);
-
-  setText("rTrain", trainNumber);
-
-  setText("rDepot", getText(row, COL.depot));
-
-  setText("rType", getText(row, COL.jobType));
-
-  setText("rReporter", getText(row, COL.reporter));
-
-  setText("rStart", formatTime(start));
-
-  setText("rEnd", formatTime(end));
-
-  setText("rCoachType", getText(row, COL.coachType));
-
-  setText("rCoachCount", getText(row, COL.coachCount));
-
-  setText("rDMU", getText(row, COL.dmu));
-
-  setText("rStaff", getText(row, COL.staff));
-
-  setText("rWorkList", getText(row, COL.workList));
-
-  setText("rChemical", getText(row, COL.chemical));
-
-  setText("rRemarks", getText(row, COL.remarks));
-
-  document.getElementById("report").style.display = "block";
-
-  renderGallery(row);
-
-}
-
-
-// ============================================
-// 12. GOOGLE DRIVE IMAGE ID EXTRACTION
-// ============================================
-
-function extractDriveIDs(value) {
-
-  if (!value) return [];
-
-  const text = String(value);
-
-  const ids = new Set();
-
-  const patterns = [
-    /\/file\/d\/([a-zA-Z0-9_-]{20,})/g,
-    /[?&]id=([a-zA-Z0-9_-]{20,})/g
-  ];
-
-  patterns.forEach(pattern => {
-
-    let match;
-
-    while ((match = pattern.exec(text)) !== null) {
-      ids.add(match[1]);
-    }
-
-  });
-
-  return [...ids];
-}
-
-
-// ============================================
-// 13. IMAGE GALLERY
-// Maximum five images
-// ============================================
-
-function renderGallery(row) {
-
-  const gallery = document.getElementById("gallery");
-
-  gallery.innerHTML = "";
-
-  let imageCount = 0;
-
-  const imageColumns = [
-    COL.image1,
-    COL.image2,
-    COL.image3,
-    COL.image4,
-    COL.image5
-  ];
-
-  imageColumns.forEach((column, index) => {
-
-    const cell = getCell(row, column);
-
-    const raw = cell?.v ?? "";
-
-    const formatted = cell?.f ?? "";
-
-    const ids = extractDriveIDs(
-      String(raw) + " " + String(formatted)
-    );
-
-    if (!ids.length) return;
-
-    ids.forEach(id => {
-
-      imageCount++;
-
-      const card = document.createElement("div");
-
-      card.className = "photo-card";
-
-      const img = document.createElement("img");
-
-      img.alt = `Pest Control Image ${index + 1}`;
-
-      img.loading = "lazy";
-      img.decoding = "async";
-
-      const sources = [
-        `https://drive.google.com/uc?export=view&id=${id}`,
-        `https://drive.google.com/thumbnail?id=${id}&sz=w1200`,
-        `https://lh3.googleusercontent.com/d/${id}=w1200`
-      ];
-
-      let sourceIndex = 0;
-
-      img.src = sources[sourceIndex];
-
-      img.onerror = function() {
-
-        sourceIndex++;
-
-        if (sourceIndex < sources.length) {
-
-          this.src = sources[sourceIndex];
-
-        } else {
-
-          this.style.display = "none";
-
-          const error = document.createElement("div");
-
-          error.className = "no-image";
-
-          error.textContent = "Unable to load image. Check Google Drive access.";
-
-          card.insertBefore(error, card.firstChild);
-        }
-
-      };
-
-      img.onclick = function() {
-        openViewer(this.src);
-      };
-
-      const caption = document.createElement("div");
-
-      caption.className = "photo-caption";
-
-      caption.textContent = `Gambar ${index + 1}`;
-
-      card.appendChild(img);
-
-      card.appendChild(caption);
-
-      gallery.appendChild(card);
-
-    });
-
-  });
-
-  document.getElementById("galleryHeading").style.display =
-    imageCount ? "block" : "none";
-
-  if (!imageCount) {
-
-    const empty = document.createElement("div");
-
-    empty.className = "no-image";
-
-    empty.textContent = "No inspection images available.";
-
-    gallery.appendChild(empty);
-  }
-
-}
-
-
-// ============================================
-// 14. IMAGE VIEWER
-// ============================================
-
-function openViewer(src) {
-
-  document.getElementById("viewerImg").src = src;
-
-  document.getElementById("viewer").style.display = "flex";
-}
-
-
-function closeViewer() {
-
-  document.getElementById("viewer").style.display = "none";
-
-  document.getElementById("viewerImg").src = "";
-}
-
-
-// ============================================
-// 15. INITIALIZATION
-// ============================================
-
-document.getElementById("trainTypeSelect")
-  .addEventListener("change", populateTrainOptions);
-
-
-document.getElementById("loadButton")
-  .addEventListener("click", () => {
-
-    document.getElementById("loadButton").disabled = true;
-
-    setTimeout(() => {
-      document.getElementById("loadButton").disabled = false;
-    }, 500);
-
-  });
-
-
-async function initializeDashboard() {
-
-  try {
-
-    await fetchSheetData();
-
-    applyURLParams();
-
-  } catch(error) {
-
-    console.error("Dashboard error:", error);
-
-    showStatus(
-      "Unable to load Google Sheets: " + error.message,
-      "error"
-    );
-
-  }
-
-}
-
-
-initializeDashboard();
-
-</script>
-
-</body>
-</html>
