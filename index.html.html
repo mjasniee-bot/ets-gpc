@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KTMB Pest Control Inspection Dashboard</title>
+<script src="https://www.gstatic.com/charts/loader.js"></script>
+<style>
+*{box-sizing:border-box}body{font-family:Arial,sans-serif;background:#f3f5f8;margin:0;padding:24px;color:#222}h1{margin:0 0 20px;font-size:28px}h2{font-size:20px;margin:25px 0 15px}.filters,.report{background:#fff;padding:18px;border-radius:10px;box-shadow:0 3px 10px rgba(0,0,0,.09);margin-bottom:18px}.filters{display:flex;align-items:center;flex-wrap:wrap;gap:10px}.filters label{font-weight:bold;font-size:14px}select,input{padding:10px;border:1px solid #bbb;border-radius:5px;background:#fff;min-width:130px}button{padding:11px 18px;border:0;border-radius:5px;background:#087f9e;color:#fff;cursor:pointer;font-weight:bold}button:hover{background:#05657e}button:disabled{opacity:.5;cursor:wait}.print-btn{margin-left:auto}.status{padding:12px;border-radius:6px;margin-bottom:15px;background:#e8f2f7;color:#24566c;display:none}.status.error{background:#fdeaea;color:#a32020}.status.success{background:#e5f6e9;color:#176b31}.report{display:none}.report-title{font-size:22px;font-weight:bold;margin-bottom:18px;border-bottom:2px solid #ddd;padding-bottom:12px}.info-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px 20px}.info-item{font-size:14px;line-height:1.6;overflow-wrap:anywhere}.info-item b{color:#333}.badge{display:inline-block;background:#168fc1;color:#fff;padding:5px 10px;border-radius:5px;font-size:12px;font-weight:bold}.chemical-box,.remarks-box{background:#f2f5f8;padding:15px;border-radius:7px;margin-top:18px;line-height:1.7;font-size:14px;white-space:pre-wrap;overflow-wrap:anywhere}.section-label{font-size:14px;font-weight:bold;margin-bottom:7px}.gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:15px}.photo-card{background:#fff;padding:7px;border-radius:9px;box-shadow:0 3px 9px rgba(0,0,0,.15)}.photo-card img{width:100%;height:230px;object-fit:cover;border-radius:6px;cursor:pointer;background:#eee}.photo-card img:hover{opacity:.9}.photo-caption{font-size:12px;color:#666;padding:7px 3px 2px}.no-image{padding:30px;background:#eee;color:#777;border-radius:7px;text-align:center}#viewer{position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.92);display:none;align-items:center;justify-content:center;padding:20px}#viewer img{max-width:95%;max-height:90vh;object-fit:contain}#viewer button{position:absolute;top:20px;right:25px;font-size:20px;background:#333}.footer{text-align:center;font-size:11px;color:#888;margin-top:30px}.record-id{font-size:12px;color:#666;margin-top:-8px;margin-bottom:15px;overflow-wrap:anywhere}.report-actions{display:flex;justify-content:flex-end;margin-bottom:12px}
+@media(max-width:900px){.info-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:550px){body{padding:12px}.info-grid{grid-template-columns:1fr 1fr}.filters{align-items:stretch}.filters select,.filters input{width:100%}.print-btn{margin-left:0}}
+@media print{body{background:#fff;padding:0}h1{font-size:22px}.filters,.status,.no-print,#viewer{display:none!important}.report{display:block!important;box-shadow:none;border:1px solid #ddd;padding:15px}.info-grid{grid-template-columns:repeat(3,1fr)}.gallery{grid-template-columns:repeat(3,1fr);gap:10px}.photo-card{box-shadow:none;border:1px solid #ddd;break-inside:avoid}.photo-card img{height:170px;object-fit:contain}h2{break-after:avoid}.chemical-box,.remarks-box{break-inside:avoid}@page{size:A4;margin:12mm}}
+</style>
+</head>
+<body>
+<h1>KTMB Pest Control Inspection Dashboard</h1>
+<div class="filters" id="filters">
+<label>Tarikh Kerja</label><input type="date" id="dateSelect">
+<label>Jenis Tren</label><select id="trainTypeSelect"><option value="">All Train Types</option></select>
+<label>No. Set / DMU</label><select id="trainSelect"><option value="">All Trains</option></select>
+<label>Depoh</label><select id="depotSelect"><option value="">All Depots</option></select>
+<label>Jenis Kerja</label><select id="typeSelect"><option value="">All Types</option></select>
+<label>Masa Mula</label><select id="timeSelect"><option value="">All Times</option></select>
+<button id="loadButton">Load Report</button><button class="print-btn" onclick="window.print()">Print PDF</button>
+</div>
+<div id="status" class="status">Loading data...</div>
+<div class="record-id" id="recordIdDisplay" style="display:none"></div>
+<div class="report" id="report">
+<div class="report-actions no-print" id="individualPrint" style="display:none"><button onclick="window.print()">Print PDF</button></div><div class="report-title">PEST CONTROL INSPECTION REPORT</div>
+<div class="info-grid">
+<div class="info-item"><b>Tarikh Kerja:</b><br><span id="rDate"></span></div>
+<div class="info-item"><b>Jenis Tren:</b><br><span id="rTrainType"></span></div>
+<div class="info-item"><b>No. Set / DMU:</b><br><span id="rTrain"></span></div>
+<div class="info-item"><b>Depoh:</b><br><span id="rDepot"></span></div>
+<div class="info-item"><b>Jenis Kerja:</b><br><span id="rType" class="badge"></span></div>
+<div class="info-item"><b>Nama Pelapor:</b><br><span id="rReporter"></span></div>
+<div class="info-item"><b>Masa Mula:</b><br><span id="rStart"></span></div>
+<div class="info-item"><b>Masa Tamat:</b><br><span id="rEnd"></span></div>
+<div class="info-item"><b>Jenis Koc:</b><br><span id="rCoachType"></span></div>
+<div class="info-item"><b>Jumlah Koc:</b><br><span id="rCoachCount"></span></div>
+<div class="info-item"><b>No. DMU:</b><br><span id="rDMU"></span></div>
+<div class="info-item"><b>Jumlah Kakitangan:</b><br><span id="rStaff"></span></div>
+</div>
+<div class="chemical-box"><div class="section-label">SENARAI JENIS KERJA</div><div id="rWorkList"></div></div>
+<div class="chemical-box"><div class="section-label">SENARAI CHEMICAL / KAEDAH DIGUNAKAN</div><div id="rChemical"></div></div>
+<div class="remarks-box"><div class="section-label">CATATAN</div><div id="rRemarks"></div></div>
+</div>
+<h2 id="galleryHeading" style="display:none">Pest Control Inspection Gallery</h2>
+<div class="gallery" id="gallery"></div>
+<div id="viewer" onclick="closeViewer()"><button onclick="closeViewer()">✕</button><img id="viewerImg" alt="Inspection image"></div>
+<div class="footer">KTMB Pest Control Inspection System</div>
+<script>
+const SPREADSHEET_ID="1wNy9FJpKPUVdhqTTSj8Gywx2aAbNCiOB1Pg-LHDOsBA";
+const SHEET_GID="1912898320";
+const SHEET_URL=`https://docs.google.com/spreadsheets/d/${SPREADSHEET_ID}/gviz/tq?gid=${SHEET_GID}`;
+const COL={timestamp:0,reporter:1,jobType:2,depot:3,workDate:4,startTime:5,endTime:6,trainType:7,trainSet:8,dmu:9,coachType:10,coachCount:11,workList:12,chemical:13,staff:14,image1:15,image2:16,image3:17,image4:18,image5:19,remarks:20,recordId:21};
+let rowsData=[];let selectedRow=null;let requestedId=new URLSearchParams(window.location.search).get('id');
+function getCell(row,index){return row?.c?.[index]||null}
+function getValue(row,index){const c=getCell(row,index);return c?.v??c?.f??''}
+function getText(row,index){const c=getCell(row,index);if(!c)return '';let v=c.v;if(v===null||v===undefined||v==='')v=c.f;return v===null||v===undefined?'':String(v).trim()}
+function uniqueValues(values){return [...new Set(values.map(v=>String(v??'').trim()).filter(Boolean))]}
+function normalizeText(v){return String(v??'').trim().replace(/\s+/g,' ').toLowerCase()}
+function setText(id,value){document.getElementById(id).textContent=(value===0?'0':value)||'-'}
+function showStatus(message,type=''){const b=document.getElementById('status');b.textContent=message;b.className='status'+(type?' '+type:'');b.style.display='block'}
+function hideStatus(){document.getElementById('status').style.display='none'}
+function populateSelect(id,values,firstLabel){const s=document.getElementById(id);s.innerHTML='';const o=document.createElement('option');o.value='';o.textContent=firstLabel;s.appendChild(o);values.forEach(v=>{const op=document.createElement('option');op.value=v;op.textContent=v;s.appendChild(op)})}
+function parseSheetDate(value,formatted=''){if(value instanceof Date&&!isNaN(value))return [value.getFullYear(),String(value.getMonth()+1).padStart(2,'0'),String(value.getDate()).padStart(2,'0')].join('-');let raw=String(value??'').trim();if(!raw)raw=String(formatted??'').trim();if(!raw)return '';let g=raw.match(/Date\(\s*(\d{4})\s*,\s*(\d{1,2})\s*,\s*(\d{1,2})/);if(g)return `${g[1]}-${String(Number(g[2])+1).padStart(2,'0')}-${String(g[3]).padStart(2,'0')}`;let iso=raw.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);if(iso)return `${iso[1]}-${String(iso[2]).padStart(2,'0')}-${String(iso[3]).padStart(2,'0')}`;let us=raw.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);if(us)return `${us[3]}-${String(us[1]).padStart(2,'0')}-${String(us[2]).padStart(2,'0')}`;const d=new Date(raw);return isNaN(d)?'':[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')}
+function getRowDate(row){const c=getCell(row,COL.workDate);return parseSheetDate(c?.v,c?.f)}
+function formatDate(iso){if(!iso)return '-';const p=iso.split('-');return p.length===3?`${p[2]}/${p[1]}/${p[0]}`:iso}
+function parseTimeMinutes(value,formatted=''){if(value instanceof Date&&!isNaN(value))return value.getHours()*60+value.getMinutes();let raw=String(value??'').trim();if(!raw)raw=String(formatted??'').trim();if(!raw)return null;const g=raw.match(/Date\(\s*\d+\s*,\s*\d+\s*,\s*\d+\s*,\s*(\d+)\s*,\s*(\d+)/);if(g)return Number(g[1])*60+Number(g[2]);const m=raw.match(/^(\d{1,2}):(\d{2})(?::\d{2})?\s*(AM|PM)?$/i);if(m){let h=Number(m[1]),min=Number(m[2]),ap=(m[3]||'').toUpperCase();if(ap==='PM'&&h!==12)h+=12;if(ap==='AM'&&h===12)h=0;return h<=23&&min<=59?h*60+min:null}const n=Number(raw);return Number.isFinite(n)&&n>=0&&n<1?Math.round(n*1440)%1440:null}
+function getRowTime(row,col){const c=getCell(row,col);return parseTimeMinutes(c?.v,c?.f)}
+function formatTime(minutes){if(minutes===null||minutes===undefined)return '-';const h=Math.floor(minutes/60)%24,m=minutes%60,ap=h>=12?'PM':'AM';return `${h%12||12}:${String(m).padStart(2,'0')} ${ap}`}
+function populateTrainOptions(){const type=document.getElementById('trainTypeSelect').value;let vals=[];rowsData.forEach(r=>{const rt=getText(r,COL.trainType);if(type&&normalizeText(rt)!==normalizeText(type))return;const n=rt.toLowerCase().includes('dmu')?getText(r,COL.dmu):getText(r,COL.trainSet)||getText(r,COL.dmu);if(n)vals.push(n)});populateSelect('trainSelect',uniqueValues(vals).sort((a,b)=>a.localeCompare(b,undefined,{numeric:true})),'All Trains')}
+function populateFilters(){const trainTypes=uniqueValues(rowsData.map(r=>getText(r,COL.trainType))).sort();const depots=uniqueValues(rowsData.map(r=>getText(r,COL.depot))).sort();const types=uniqueValues(rowsData.map(r=>getText(r,COL.jobType))).sort();const times=uniqueValues(rowsData.map(r=>{const m=getRowTime(r,COL.startTime);return m===null?'':String(m)})).sort((a,b)=>Number(a)-Number(b));populateSelect('trainTypeSelect',trainTypes,'All Train Types');populateSelect('depotSelect',depots,'All Depots');populateSelect('typeSelect',types,'All Types');populateSelect('timeSelect',times.map(x=>formatTime(Number(x))),'All Times');populateTrainOptions();showStatus(`Google Sheets loaded: ${rowsData.length} records`,'success')}
+function cellToRow(table,r){const cells=[];for(let c=0;c<table.getNumberOfColumns();c++){const v=table.getValue(r,c);const f=table.getFormattedValue(r,c);cells.push(v===null||v===undefined?null:{v,f})}return {c:cells}}
+function loadSheetData(){showStatus('Loading inspection data...');google.charts.load('current',{packages:['table']});google.charts.setOnLoadCallback(()=>{const q=new google.visualization.Query(SHEET_URL);q.send(resp=>{if(resp.isError()){console.error(resp.getMessage(),resp.getDetailedMessage());showStatus('Unable to load Google Sheets: '+resp.getMessage(),'error');return}const t=resp.getDataTable();rowsData=[];for(let i=0;i<t.getNumberOfRows();i++)rowsData.push(cellToRow(t,i));console.log('Rows loaded:',rowsData.length,'Columns:',t.getNumberOfColumns(),'Sample:',rowsData[0]);if(t.getNumberOfColumns()<=COL.recordId){showStatus('Record ID column V was not returned. Check that column V is included in the Google Sheet data range.','error');return}if(requestedId){loadIndividualReport(requestedId)}else{populateFilters()}})})}
+function getTrainDisplay(row){const type=getText(row,COL.trainType);if(type.toLowerCase().includes('dmu'))return getText(row,COL.dmu)||getText(row,COL.trainSet);return getText(row,COL.trainSet)||getText(row,COL.dmu)}
+function loadIndividualReport(id){document.getElementById('filters').style.display='none';const wanted=String(id).trim();const found=rowsData.find(r=>getText(r,COL.recordId)===wanted);if(!found){showStatus(`Record ID tidak dijumpai: ${wanted}. Sila semak ID dalam Google Sheets.`, 'error');return}selectedRow=found;renderReport(found);document.getElementById('individualPrint').style.display='flex';document.getElementById('recordIdDisplay').textContent='Record ID: '+wanted;document.getElementById('recordIdDisplay').style.display='block';showStatus('Inspection report loaded successfully.','success');hideStatus()}
+function renderReport(row){setText('rDate',formatDate(getRowDate(row)));setText('rTrainType',getText(row,COL.trainType));setText('rTrain',getTrainDisplay(row));setText('rDepot',getText(row,COL.depot));setText('rType',getText(row,COL.jobType));setText('rReporter',getText(row,COL.reporter));setText('rStart',formatTime(getRowTime(row,COL.startTime)));setText('rEnd',formatTime(getRowTime(row,COL.endTime)));setText('rCoachType',getText(row,COL.coachType));setText('rCoachCount',getText(row,COL.coachCount));setText('rDMU',getText(row,COL.dmu));setText('rStaff',getText(row,COL.staff));setText('rWorkList',getText(row,COL.workList));setText('rChemical',getText(row,COL.chemical));setText('rRemarks',getText(row,COL.remarks));document.getElementById('report').style.display='block';renderGallery(row)}
+function extractDriveId(value){const s=String(value??'').trim();if(!s)return '';let m=s.match(/drive\.google\.com\/file\/d\/([a-zA-Z0-9_-]+)/);if(m)return m[1];m=s.match(/[?&]id=([a-zA-Z0-9_-]+)/);if(m)return m[1];m=s.match(/open\?id=([a-zA-Z0-9_-]+)/);if(m)return m[1];if(/^[a-zA-Z0-9_-]{20,}$/.test(s))return s;return ''}
+function imageUrl(value){const id=extractDriveId(value);if(!id)return '';return `https://drive.google.com/thumbnail?id=${encodeURIComponent(id)}&sz=w1200`}
+function renderGallery(row){const gallery=document.getElementById('gallery');gallery.innerHTML='';const cols=[COL.image1,COL.image2,COL.image3,COL.image4,COL.image5];let count=0;cols.forEach((col,i)=>{const raw=getText(row,col);const url=imageUrl(raw);if(!url)return;count++;const card=document.createElement('div');card.className='photo-card';const img=document.createElement('img');img.src=url;img.alt=`Inspection image ${i+1}`;img.loading='lazy';img.onclick=()=>openViewer(url);img.onerror=()=>{card.innerHTML='<div class="no-image">Image unavailable. Check Google Drive sharing permission.</div>'};const cap=document.createElement('div');cap.className='photo-caption';cap.textContent=`Inspection Photo ${i+1}`;card.appendChild(img);card.appendChild(cap);gallery.appendChild(card)});document.getElementById('galleryHeading').style.display=count?'block':'none';if(!count){gallery.innerHTML='<div class="no-image">No inspection images available for this record.</div>';document.getElementById('galleryHeading').style.display='block'}}
+function openViewer(url){document.getElementById('viewerImg').src=url;document.getElementById('viewer').style.display='flex'}function closeViewer(){document.getElementById('viewer').style.display='none'}
+function loadFilteredReport(){const date=document.getElementById('dateSelect').value,type=document.getElementById('trainTypeSelect').value,train=document.getElementById('trainSelect').value,depot=document.getElementById('depotSelect').value,job=document.getElementById('typeSelect').value,time=document.getElementById('timeSelect').value;const found=rowsData.filter(r=>(!date||getRowDate(r)===date)&&(!type||normalizeText(getText(r,COL.trainType))===normalizeText(type))&&(!train||normalizeText(getTrainDisplay(r))===normalizeText(train))&&(!depot||normalizeText(getText(r,COL.depot))===normalizeText(depot))&&(!job||normalizeText(getText(r,COL.jobType))===normalizeText(job))&&(!time||formatTime(getRowTime(r,COL.startTime))===time));if(!found.length){document.getElementById('report').style.display='none';document.getElementById('gallery').innerHTML='';showStatus('No inspection record matched the selected filters.','error');return}if(found.length>1){showStatus(`${found.length} records matched. Please narrow the filters to one record to display an individual report.`,'error');document.getElementById('report').style.display='none';return}hideStatus();selectedRow=found[0];renderReport(selectedRow)}
+document.getElementById('trainTypeSelect').addEventListener('change',populateTrainOptions);document.getElementById('loadButton').addEventListener('click',loadFilteredReport);loadSheetData();
+</script>
+</body>
+</html>
