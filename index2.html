@@ -1,0 +1,1428 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KTMB Pest Control Inspection Dashboard</title>
+
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  font-family: Arial, sans-serif;
+  background: #f3f5f8;
+  margin: 0;
+  padding: 24px;
+  color: #222;
+}
+
+h1 {
+  margin: 0 0 20px;
+  font-size: 28px;
+}
+
+h2 {
+  font-size: 20px;
+  margin: 25px 0 15px;
+}
+
+.filters, .report {
+  background: white;
+  padding: 18px;
+  border-radius: 10px;
+  box-shadow: 0 3px 10px rgba(0,0,0,.09);
+  margin-bottom: 18px;
+}
+
+.filters {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.filters label {
+  font-weight: bold;
+  font-size: 14px;
+}
+
+select, input {
+  padding: 10px;
+  border: 1px solid #bbb;
+  border-radius: 5px;
+  background: white;
+  min-width: 130px;
+}
+
+button {
+  padding: 11px 18px;
+  border: none;
+  border-radius: 5px;
+  background: #087f9e;
+  color: white;
+  cursor: pointer;
+  font-weight: bold;
+}
+
+button:hover {
+  background: #05657e;
+}
+
+button:disabled {
+  opacity: .5;
+  cursor: wait;
+}
+
+.print-btn {
+  margin-left: auto;
+  background: #087f9e;
+}
+
+.status {
+  padding: 12px;
+  border-radius: 6px;
+  margin-bottom: 15px;
+  background: #e8f2f7;
+  color: #24566c;
+  display: none;
+}
+
+.status.error {
+  background: #fdeaea;
+  color: #a32020;
+}
+
+.status.success {
+  background: #e5f6e9;
+  color: #176b31;
+}
+
+.report {
+  display: none;
+}
+
+.report-title {
+  font-size: 22px;
+  font-weight: bold;
+  margin-bottom: 18px;
+  border-bottom: 2px solid #ddd;
+  padding-bottom: 12px;
+}
+
+.info-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 18px 20px;
+}
+
+.info-item {
+  font-size: 14px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+.info-item b {
+  color: #333;
+}
+
+.badge {
+  display: inline-block;
+  background: #168fc1;
+  color: white;
+  padding: 5px 10px;
+  border-radius: 5px;
+  font-size: 12px;
+  font-weight: bold;
+}
+
+.chemical-box, .remarks-box {
+  background: #f2f5f8;
+  padding: 15px;
+  border-radius: 7px;
+  margin-top: 18px;
+  line-height: 1.7;
+  font-size: 14px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.section-label {
+  font-size: 14px;
+  font-weight: bold;
+  margin-bottom: 7px;
+}
+
+.gallery {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: 15px;
+}
+
+.photo-card {
+  background: white;
+  padding: 7px;
+  border-radius: 9px;
+  box-shadow: 0 3px 9px rgba(0,0,0,.15);
+}
+
+.photo-card img {
+  width: 100%;
+  height: 230px;
+  object-fit: cover;
+  border-radius: 6px;
+  cursor: pointer;
+  background: #eee;
+}
+
+.photo-card img:hover {
+  opacity: .9;
+}
+
+.photo-caption {
+  font-size: 12px;
+  color: #666;
+  padding: 7px 3px 2px;
+}
+
+.no-image {
+  padding: 30px;
+  background: #eee;
+  color: #777;
+  border-radius: 7px;
+  text-align: center;
+}
+
+#viewer {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  background: rgba(0,0,0,.92);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+#viewer img {
+  max-width: 95%;
+  max-height: 90vh;
+  object-fit: contain;
+}
+
+#viewer button {
+  position: absolute;
+  top: 20px;
+  right: 25px;
+  font-size: 20px;
+  background: #333;
+}
+
+.footer {
+  text-align: center;
+  font-size: 11px;
+  color: #888;
+  margin-top: 30px;
+}
+
+@media(max-width:900px) {
+  .info-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media(max-width:550px) {
+  body {
+    padding: 12px;
+  }
+
+  .info-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .filters {
+    align-items: stretch;
+  }
+
+  .filters select, .filters input {
+    width: 100%;
+  }
+
+  .print-btn {
+    margin-left: 0;
+  }
+}
+
+@media print {
+  body {
+    background: white;
+    padding: 0;
+  }
+
+  h1 {
+    font-size: 22px;
+  }
+
+  .filters, .status, .no-print, #viewer {
+    display: none !important;
+  }
+
+  .report {
+    display: block !important;
+    box-shadow: none;
+    border: 1px solid #ddd;
+    padding: 15px;
+  }
+
+  .info-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  .gallery {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+  }
+
+  .photo-card {
+    box-shadow: none;
+    border: 1px solid #ddd;
+    break-inside: avoid;
+  }
+
+  .photo-card img {
+    height: 170px;
+    object-fit: contain;
+  }
+
+  h2 {
+    break-after: avoid;
+  }
+
+  .chemical-box, .remarks-box {
+    break-inside: avoid;
+  }
+
+  @page {
+    size: A4;
+    margin: 12mm;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<h1>KTMB Pest Control Inspection Dashboard</h1>
+
+<div class="filters">
+
+  <label>Tarikh Kerja</label>
+  <input type="date" id="dateSelect">
+
+  <label>Jenis Tren</label>
+  <select id="trainTypeSelect">
+    <option value="">All Train Types</option>
+  </select>
+
+  <label>No. Set / DMU</label>
+  <select id="trainSelect">
+    <option value="">All Trains</option>
+  </select>
+
+  <label>Depoh</label>
+  <select id="depotSelect">
+    <option value="">All Depots</option>
+  </select>
+
+  <label>Jenis Kerja</label>
+  <select id="typeSelect">
+    <option value="">All Types</option>
+  </select>
+
+  <label>Masa Mula</label>
+  <select id="timeSelect">
+    <option value="">All Times</option>
+  </select>
+
+  <button id="loadButton" onclick="loadReport()">Load Report</button>
+
+  <button class="print-btn" onclick="window.print()">Print PDF</button>
+
+</div>
+
+<div id="status" class="status">
+  Loading data...
+</div>
+
+<div class="report" id="report">
+
+  <div class="report-title">
+    PEST CONTROL INSPECTION REPORT
+  </div>
+
+  <div class="info-grid">
+
+    <div class="info-item">
+      <b>Tarikh Kerja:</b><br>
+      <span id="rDate"></span>
+    </div>
+
+    <div class="info-item">
+      <b>Jenis Tren:</b><br>
+      <span id="rTrainType"></span>
+    </div>
+
+    <div class="info-item">
+      <b>No. Set / DMU:</b><br>
+      <span id="rTrain"></span>
+    </div>
+
+    <div class="info-item">
+      <b>Depoh:</b><br>
+      <span id="rDepot"></span>
+    </div>
+
+    <div class="info-item">
+      <b>Jenis Kerja:</b><br>
+      <span id="rType" class="badge"></span>
+    </div>
+
+    <div class="info-item">
+      <b>Nama Pelapor:</b><br>
+      <span id="rReporter"></span>
+    </div>
+
+    <div class="info-item">
+      <b>Masa Mula:</b><br>
+      <span id="rStart"></span>
+    </div>
+
+    <div class="info-item">
+      <b>Masa Tamat:</b><br>
+      <span id="rEnd"></span>
+    </div>
+
+    <div class="info-item">
+      <b>Jenis Koc:</b><br>
+      <span id="rCoachType"></span>
+    </div>
+
+    <div class="info-item">
+      <b>Jumlah Koc:</b><br>
+      <span id="rCoachCount"></span>
+    </div>
+
+    <div class="info-item">
+      <b>No. DMU:</b><br>
+      <span id="rDMU"></span>
+    </div>
+
+    <div class="info-item">
+      <b>Jumlah Kakitangan:</b><br>
+      <span id="rStaff"></span>
+    </div>
+
+  </div>
+
+  <div class="chemical-box">
+    <div class="section-label">SENARAI JENIS KERJA</div>
+    <div id="rWorkList"></div>
+  </div>
+
+  <div class="chemical-box">
+    <div class="section-label">SENARAI CHEMICAL / KAEDAH DIGUNAKAN</div>
+    <div id="rChemical"></div>
+  </div>
+
+  <div class="remarks-box">
+    <div class="section-label">CATATAN</div>
+    <div id="rRemarks"></div>
+  </div>
+
+</div>
+
+<h2 id="galleryHeading" style="display:none">
+  Pest Control Inspection Gallery
+</h2>
+
+<div class="gallery" id="gallery"></div>
+
+<div id="viewer" onclick="closeViewer()">
+  <button onclick="closeViewer()">✕</button>
+  <img id="viewerImg" alt="Inspection image">
+</div>
+
+<div class="footer">
+  KTMB Pest Control Inspection System
+</div>
+
+
+<script>
+
+// ============================================
+// 1. GOOGLE SHEETS CONFIGURATION
+// ============================================
+
+const SPREADSHEET_ID =
+"1wNy9FJpKPUVdhqTTSj8Gywx2aAbNCiOB1Pg-LHDOsBA";
+
+const SHEET_GID = "1912898320";
+
+const SHEET_URL =
+`https://docs.google.com/spreadsheets/d/${SPREADSHEET_ID}/gviz/tq?tqx=out:json&gid=${SHEET_GID}`;
+
+
+// ============================================
+// 2. COLUMN MAPPING
+// All indexes start from 0
+// ============================================
+
+const COL = {
+  timestamp: 0,       // A
+  reporter: 1,         // B
+  jobType: 2,          // C
+  depot: 3,            // D
+  workDate: 4,         // E
+  startTime: 5,        // F
+  endTime: 6,          // G
+  trainType: 7,        // H
+  trainSet: 8,         // I
+  dmu: 9,              // J
+  coachType: 10,       // K
+  coachCount: 11,      // L
+  workList: 12,        // M
+  chemical: 13,        // N
+  staff: 14,           // O
+  image1: 15,          // P
+  image2: 16,          // Q
+  image3: 17,          // R
+  image4: 18,          // S
+  image5: 19,          // T
+  remarks: 20          // U
+};
+
+let rowsData = [];
+let selectedRow = null;
+
+
+// ============================================
+// 3. GENERAL HELPERS
+// ============================================
+
+function getCell(row, index) {
+  return row?.c?.[index] || null;
+}
+
+function getValue(row, index) {
+  const cell = getCell(row, index);
+
+  if (!cell) return "";
+
+  return cell.v ?? cell.f ?? "";
+}
+
+function getText(row, index) {
+  const cell = getCell(row, index);
+
+  if (!cell) return "";
+
+  const value = cell.f ?? cell.v ?? "";
+
+  if (value === null || value === undefined) return "";
+
+  return String(value).trim();
+}
+
+function normalizeText(value) {
+  return String(value ?? "")
+    .trim()
+    .replace(/\s+/g, " ")
+    .toLowerCase();
+}
+
+function setText(id, value) {
+  document.getElementById(id).textContent =
+    value || "-";
+}
+
+function showStatus(message, type = "") {
+  const box = document.getElementById("status");
+
+  box.textContent = message;
+  box.className = "status";
+
+  if (type) box.classList.add(type);
+
+  box.style.display = "block";
+}
+
+function hideStatus() {
+  document.getElementById("status").style.display = "none";
+}
+
+
+// ============================================
+// 4. DATE CONVERSION
+// Supports GViz Date(), ISO and US date
+// ============================================
+
+function parseSheetDate(value, formatted = "") {
+
+  if (value instanceof Date && !isNaN(value)) {
+    return [
+      value.getFullYear(),
+      String(value.getMonth() + 1).padStart(2, "0"),
+      String(value.getDate()).padStart(2, "0")
+    ].join("-");
+  }
+
+  let raw = String(value ?? "").trim();
+
+  if (!raw) raw = String(formatted ?? "").trim();
+
+  if (!raw) return "";
+
+  // GViz Date(2026,10,20)
+  let gviz = raw.match(
+    /Date\(\s*(\d{4})\s*,\s*(\d{1,2})\s*,\s*(\d{1,2})/
+  );
+
+  if (gviz) {
+    const y = Number(gviz[1]);
+    const m = Number(gviz[2]) + 1;
+    const d = Number(gviz[3]);
+
+    return `${y}-${String(m).padStart(2,"0")}-${String(d).padStart(2,"0")}`;
+  }
+
+  // ISO yyyy-mm-dd
+  let iso = raw.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
+
+  if (iso) {
+    return `${iso[1]}-${String(iso[2]).padStart(2,"0")}-${String(iso[3]).padStart(2,"0")}`;
+  }
+
+  // US format: MM/DD/YYYY
+  let us = raw.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
+
+  if (us) {
+    return `${us[3]}-${String(us[1]).padStart(2,"0")}-${String(us[2]).padStart(2,"0")}`;
+  }
+
+  // Format: Nov 20, 2026
+  const parsed = new Date(raw);
+
+  if (!isNaN(parsed)) {
+    return [
+      parsed.getFullYear(),
+      String(parsed.getMonth() + 1).padStart(2, "0"),
+      String(parsed.getDate()).padStart(2, "0")
+    ].join("-");
+  }
+
+  return "";
+}
+
+
+function getRowDate(row) {
+  const cell = getCell(row, COL.workDate);
+
+  return parseSheetDate(
+    cell?.v,
+    cell?.f
+  );
+}
+
+
+function formatDate(iso) {
+  if (!iso) return "-";
+
+  const parts = iso.split("-");
+
+  if (parts.length !== 3) return iso;
+
+  return `${parts[2]}/${parts[1]}/${parts[0]}`;
+}
+
+
+// ============================================
+// 5. TIME CONVERSION
+// Supports Google Sheets Date() time values
+// ============================================
+
+function parseTimeMinutes(value, formatted = "") {
+
+  if (value instanceof Date && !isNaN(value)) {
+    return value.getHours() * 60 + value.getMinutes();
+  }
+
+  let raw = String(value ?? "").trim();
+
+  if (!raw) raw = String(formatted ?? "").trim();
+
+  if (!raw) return null;
+
+  // GViz Date(1899,11,30,22,0,0)
+  const gviz = raw.match(
+    /Date\(\s*\d+\s*,\s*\d+\s*,\s*\d+\s*,\s*(\d+)\s*,\s*(\d+)/
+  );
+
+  if (gviz) {
+    return Number(gviz[1]) * 60 + Number(gviz[2]);
+  }
+
+  // HH:MM, HH:MM AM/PM, HH:MM:SS PM
+  const match = raw.match(
+    /^(\d{1,2}):(\d{2})(?::\d{2})?\s*(AM|PM)?$/i
+  );
+
+  if (match) {
+
+    let hour = Number(match[1]);
+    const minute = Number(match[2]);
+    const ampm = (match[3] || "").toUpperCase();
+
+    if (ampm === "PM" && hour !== 12) hour += 12;
+    if (ampm === "AM" && hour === 12) hour = 0;
+
+    if (hour > 23 || minute > 59) return null;
+
+    return hour * 60 + minute;
+  }
+
+  // Numeric Google Sheets time fraction
+  const numeric = Number(raw);
+
+  if (Number.isFinite(numeric) && numeric >= 0 && numeric < 1) {
+    return Math.round(numeric * 1440) % 1440;
+  }
+
+  return null;
+}
+
+
+function getRowTime(row, column) {
+
+  const cell = getCell(row, column);
+
+  return parseTimeMinutes(
+    cell?.v,
+    cell?.f
+  );
+}
+
+
+function formatTime(minutes) {
+
+  if (minutes === null || minutes === undefined) return "-";
+
+  const hour24 = Math.floor(minutes / 60) % 24;
+  const minute = minutes % 60;
+
+  const ampm = hour24 >= 12 ? "PM" : "AM";
+
+  let hour12 = hour24 % 12;
+
+  if (hour12 === 0) hour12 = 12;
+
+  return `${hour12}:${String(minute).padStart(2,"0")} ${ampm}`;
+}
+
+
+// ============================================
+// 6. TRAIN NUMBER LOGIC
+// ETS uses column I
+// DMU / Intercity Koc uses column J
+// ============================================
+
+function isDMUTrain(type) {
+
+  const t = normalizeText(type);
+
+  return t.includes("dmu") || t.includes("intercity");
+}
+
+
+function getTrainNumber(row, trainType) {
+
+  if (isDMUTrain(trainType)) {
+    return getText(row, COL.dmu);
+  }
+
+  if (normalizeText(trainType).includes("ets")) {
+    return getText(row, COL.trainSet);
+  }
+
+  return getText(row, COL.trainSet) ||
+         getText(row, COL.dmu);
+}
+
+
+// ============================================
+// 7. GOOGLE SHEETS GVIZ RESPONSE
+// ============================================
+
+function parseGvizResponse(text) {
+
+  const match = text.match(
+    /google\.visualization\.Query\.setResponse\(([\s\S]*)\);?\s*$/
+  );
+
+  if (match) {
+    return JSON.parse(match[1]);
+  }
+
+  // Fallback
+  const start = text.indexOf("{");
+  const end = text.lastIndexOf("}");
+
+  if (start === -1 || end === -1) {
+    throw new Error("Invalid Google Sheets response");
+  }
+
+  return JSON.parse(text.substring(start, end + 1));
+}
+
+
+async function fetchSheetData() {
+
+  showStatus("Connecting to Google Sheets...");
+
+  const response = await fetch(
+    SHEET_URL + "&_=" + Date.now()
+  );
+
+  if (!response.ok) {
+    throw new Error(
+      "Google Sheets HTTP Error: " + response.status
+    );
+  }
+
+  const text = await response.text();
+
+  const json = parseGvizResponse(text);
+
+  if (!json.table || !json.table.rows) {
+    throw new Error("Google Sheets data not available");
+  }
+
+  rowsData = json.table.rows;
+
+  if (!rowsData.length) {
+    throw new Error("Google Sheets contains no records");
+  }
+
+  populateFilters();
+
+  showStatus(
+    `Data loaded successfully: ${rowsData.length} records`,
+    "success"
+  );
+}
+
+
+// ============================================
+// 8. FILTER OPTIONS
+// ============================================
+
+function uniqueValues(values) {
+
+  return [...new Set(
+    values
+      .map(v => String(v ?? "").trim())
+      .filter(v => v !== "")
+  )];
+}
+
+
+function sortTrainNumbers(a, b) {
+
+  return a.localeCompare(b, undefined, {
+    numeric: true,
+    sensitivity: "base"
+  });
+}
+
+
+function populateSelect(id, values, placeholder) {
+
+  const select = document.getElementById(id);
+
+  select.innerHTML = "";
+
+  const first = document.createElement("option");
+
+  first.value = "";
+  first.textContent = placeholder;
+
+  select.appendChild(first);
+
+  values.forEach(value => {
+
+    const option = document.createElement("option");
+
+    option.value = value;
+    option.textContent = value;
+
+    select.appendChild(option);
+  });
+}
+
+
+function populateTrainOptions() {
+
+  const trainType = document.getElementById("trainTypeSelect").value;
+
+  let values = rowsData.map(row =>
+    getTrainNumber(row, trainType)
+  );
+
+  values = uniqueValues(values).sort(sortTrainNumbers);
+
+  populateSelect(
+    "trainSelect",
+    values,
+    "All Trains"
+  );
+}
+
+
+function populateFilters() {
+
+  const trainTypes = uniqueValues(
+    rowsData.map(row => getText(row, COL.trainType))
+  ).sort();
+
+  const depots = uniqueValues(
+    rowsData.map(row => getText(row, COL.depot))
+  ).sort();
+
+  const types = uniqueValues(
+    rowsData.map(row => getText(row, COL.jobType))
+  ).sort();
+
+  const times = uniqueValues(
+    rowsData.map(row => {
+
+      const minutes = getRowTime(row, COL.startTime);
+
+      return minutes === null ? "" : String(minutes);
+    })
+  ).sort((a, b) => Number(a) - Number(b));
+
+  populateSelect(
+    "trainTypeSelect",
+    trainTypes,
+    "All Train Types"
+  );
+
+  populateSelect(
+    "depotSelect",
+    depots,
+    "All Depots"
+  );
+
+  populateSelect(
+    "typeSelect",
+    types,
+    "All Types"
+  );
+
+  populateSelect(
+    "timeSelect",
+    times.map(t => formatTime(Number(t))),
+    "All Times"
+  );
+
+  populateTrainOptions();
+}
+
+
+// ============================================
+// 9. URL PARAMETERS FROM LOOKER STUDIO
+// ============================================
+
+function getURLParams() {
+
+  const params = new URLSearchParams(
+    window.location.search
+  );
+
+  return {
+    date:
+      params.get("date") ||
+      params.get("tarikh") || "",
+
+    trainType:
+      params.get("trainType") ||
+      params.get("train_type") ||
+      params.get("jenisTren") ||
+      params.get("jenis_tren") || "",
+
+    train:
+      params.get("train") ||
+      params.get("noSet") ||
+      params.get("no_set") || "",
+
+    depot:
+      params.get("depot") || "",
+
+    type:
+      params.get("type") ||
+      params.get("jenis") || "",
+
+    time:
+      params.get("time") ||
+      params.get("masa") || ""
+  };
+}
+
+
+function setSelectValue(id, value) {
+
+  if (!value) return;
+
+  const select = document.getElementById(id);
+
+  const wanted = normalizeText(value);
+
+  let option = [...select.options].find(
+    o => normalizeText(o.value) === wanted
+  );
+
+  if (!option) {
+
+    option = document.createElement("option");
+
+    option.value = value;
+    option.textContent = value;
+
+    select.appendChild(option);
+  }
+
+  select.value = option.value;
+}
+
+
+function applyURLParams() {
+
+  const p = getURLParams();
+
+  if (p.date) {
+
+    const date = parseSheetDate(p.date);
+
+    if (date) {
+      document.getElementById("dateSelect").value = date;
+    }
+  }
+
+  setSelectValue("trainTypeSelect", p.trainType);
+
+  populateTrainOptions();
+
+  setSelectValue("trainSelect", p.train);
+  setSelectValue("depotSelect", p.depot);
+  setSelectValue("typeSelect", p.type);
+
+  if (p.time) {
+
+    const minutes = parseTimeMinutes(p.time);
+
+    if (minutes !== null) {
+
+      const formatted = formatTime(minutes);
+
+      setSelectValue("timeSelect", formatted);
+    }
+  }
+
+  // Auto-load only when all six parameters are present
+  if (
+    p.date &&
+    p.trainType &&
+    p.train &&
+    p.depot &&
+    p.type &&
+    p.time
+  ) {
+    loadReport();
+  }
+}
+
+
+// ============================================
+// 10. FILTERING ENGINE
+// ============================================
+
+function loadReport() {
+
+  const date = document.getElementById("dateSelect").value;
+  const trainType = document.getElementById("trainTypeSelect").value;
+  const train = document.getElementById("trainSelect").value;
+  const depot = document.getElementById("depotSelect").value;
+  const type = document.getElementById("typeSelect").value;
+  const timeText = document.getElementById("timeSelect").value;
+
+  const time = timeText
+    ? parseTimeMinutes(timeText)
+    : null;
+
+  if (!rowsData.length) {
+
+    showStatus(
+      "Google Sheets data has not loaded yet.",
+      "error"
+    );
+
+    return;
+  }
+
+  if (
+    !date ||
+    !trainType ||
+    !train ||
+    !depot ||
+    !type ||
+    time === null
+  ) {
+
+    showStatus(
+      "Please select all six filters before loading the report.",
+      "error"
+    );
+
+    return;
+  }
+
+  const matchedRows = rowsData.filter(row => {
+
+    const rowDate = getRowDate(row);
+
+    const rowTrainType = getText(row, COL.trainType);
+
+    const rowTrain = getTrainNumber(row, trainType);
+
+    const rowDepot = getText(row, COL.depot);
+
+    const rowType = getText(row, COL.jobType);
+
+    const rowTime = getRowTime(row, COL.startTime);
+
+    return (
+      rowDate === date &&
+      normalizeText(rowTrainType) === normalizeText(trainType) &&
+      normalizeText(rowTrain) === normalizeText(train) &&
+      normalizeText(rowDepot) === normalizeText(depot) &&
+      normalizeText(rowType) === normalizeText(type) &&
+      rowTime === time
+    );
+
+  });
+
+  if (!matchedRows.length) {
+
+    document.getElementById("report").style.display = "none";
+    document.getElementById("gallery").innerHTML = "";
+    document.getElementById("galleryHeading").style.display = "none";
+
+    showStatus(
+      "Data tidak dijumpai. Sila semak semula semua parameter.",
+      "error"
+    );
+
+    return;
+  }
+
+  if (matchedRows.length > 1) {
+
+    showStatus(
+      `Found ${matchedRows.length} matching records. Showing the first record. Please refine the filters if necessary.`,
+      "error"
+    );
+
+  } else {
+
+    hideStatus();
+  }
+
+  selectedRow = matchedRows[0];
+
+  displayReport(selectedRow);
+}
+
+
+// ============================================
+// 11. DISPLAY REPORT INFORMATION
+// ============================================
+
+function displayReport(row) {
+
+  const trainType = getText(row, COL.trainType);
+
+  const trainNumber = getTrainNumber(row, trainType);
+
+  const date = getRowDate(row);
+
+  const start = getRowTime(row, COL.startTime);
+
+  const end = getRowTime(row, COL.endTime);
+
+  setText("rDate", formatDate(date));
+
+  setText("rTrainType", trainType);
+
+  setText("rTrain", trainNumber);
+
+  setText("rDepot", getText(row, COL.depot));
+
+  setText("rType", getText(row, COL.jobType));
+
+  setText("rReporter", getText(row, COL.reporter));
+
+  setText("rStart", formatTime(start));
+
+  setText("rEnd", formatTime(end));
+
+  setText("rCoachType", getText(row, COL.coachType));
+
+  setText("rCoachCount", getText(row, COL.coachCount));
+
+  setText("rDMU", getText(row, COL.dmu));
+
+  setText("rStaff", getText(row, COL.staff));
+
+  setText("rWorkList", getText(row, COL.workList));
+
+  setText("rChemical", getText(row, COL.chemical));
+
+  setText("rRemarks", getText(row, COL.remarks));
+
+  document.getElementById("report").style.display = "block";
+
+  renderGallery(row);
+
+}
+
+
+// ============================================
+// 12. GOOGLE DRIVE IMAGE ID EXTRACTION
+// ============================================
+
+function extractDriveIDs(value) {
+
+  if (!value) return [];
+
+  const text = String(value);
+
+  const ids = new Set();
+
+  const patterns = [
+    /\/file\/d\/([a-zA-Z0-9_-]{20,})/g,
+    /[?&]id=([a-zA-Z0-9_-]{20,})/g
+  ];
+
+  patterns.forEach(pattern => {
+
+    let match;
+
+    while ((match = pattern.exec(text)) !== null) {
+      ids.add(match[1]);
+    }
+
+  });
+
+  return [...ids];
+}
+
+
+// ============================================
+// 13. IMAGE GALLERY
+// Maximum five images
+// ============================================
+
+function renderGallery(row) {
+
+  const gallery = document.getElementById("gallery");
+
+  gallery.innerHTML = "";
+
+  let imageCount = 0;
+
+  const imageColumns = [
+    COL.image1,
+    COL.image2,
+    COL.image3,
+    COL.image4,
+    COL.image5
+  ];
+
+  imageColumns.forEach((column, index) => {
+
+    const cell = getCell(row, column);
+
+    const raw = cell?.v ?? "";
+
+    const formatted = cell?.f ?? "";
+
+    const ids = extractDriveIDs(
+      String(raw) + " " + String(formatted)
+    );
+
+    if (!ids.length) return;
+
+    ids.forEach(id => {
+
+      imageCount++;
+
+      const card = document.createElement("div");
+
+      card.className = "photo-card";
+
+      const img = document.createElement("img");
+
+      img.alt = `Pest Control Image ${index + 1}`;
+
+      img.loading = "lazy";
+      img.decoding = "async";
+
+      const sources = [
+        `https://drive.google.com/uc?export=view&id=${id}`,
+        `https://drive.google.com/thumbnail?id=${id}&sz=w1200`,
+        `https://lh3.googleusercontent.com/d/${id}=w1200`
+      ];
+
+      let sourceIndex = 0;
+
+      img.src = sources[sourceIndex];
+
+      img.onerror = function() {
+
+        sourceIndex++;
+
+        if (sourceIndex < sources.length) {
+
+          this.src = sources[sourceIndex];
+
+        } else {
+
+          this.style.display = "none";
+
+          const error = document.createElement("div");
+
+          error.className = "no-image";
+
+          error.textContent = "Unable to load image. Check Google Drive access.";
+
+          card.insertBefore(error, card.firstChild);
+        }
+
+      };
+
+      img.onclick = function() {
+        openViewer(this.src);
+      };
+
+      const caption = document.createElement("div");
+
+      caption.className = "photo-caption";
+
+      caption.textContent = `Gambar ${index + 1}`;
+
+      card.appendChild(img);
+
+      card.appendChild(caption);
+
+      gallery.appendChild(card);
+
+    });
+
+  });
+
+  document.getElementById("galleryHeading").style.display =
+    imageCount ? "block" : "none";
+
+  if (!imageCount) {
+
+    const empty = document.createElement("div");
+
+    empty.className = "no-image";
+
+    empty.textContent = "No inspection images available.";
+
+    gallery.appendChild(empty);
+  }
+
+}
+
+
+// ============================================
+// 14. IMAGE VIEWER
+// ============================================
+
+function openViewer(src) {
+
+  document.getElementById("viewerImg").src = src;
+
+  document.getElementById("viewer").style.display = "flex";
+}
+
+
+function closeViewer() {
+
+  document.getElementById("viewer").style.display = "none";
+
+  document.getElementById("viewerImg").src = "";
+}
+
+
+// ============================================
+// 15. INITIALIZATION
+// ============================================
+
+document.getElementById("trainTypeSelect")
+  .addEventListener("change", populateTrainOptions);
+
+
+document.getElementById("loadButton")
+  .addEventListener("click", () => {
+
+    document.getElementById("loadButton").disabled = true;
+
+    setTimeout(() => {
+      document.getElementById("loadButton").disabled = false;
+    }, 500);
+
+  });
+
+
+async function initializeDashboard() {
+
+  try {
+
+    await fetchSheetData();
+
+    applyURLParams();
+
+  } catch(error) {
+
+    console.error("Dashboard error:", error);
+
+    showStatus(
+      "Unable to load Google Sheets: " + error.message,
+      "error"
+    );
+
+  }
+
+}
+
+
+initializeDashboard();
+
+</script>
+
+</body>
+</html>
